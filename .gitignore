@@ -1,0 +1,22 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Database file
+*.db
+
+# Pytest cache
+.pytest_cache/
+
+# Bob configuration (contains secrets)
+.bob/
+
+# macOS
+.DS_Store
+
+# Docs folder (workshop setup files)
+docs/
