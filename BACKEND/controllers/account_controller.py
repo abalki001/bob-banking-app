@@ -74,7 +74,23 @@ def withdraw_funds():
         return guard
 
     if request.method == "POST":
-        result = withdraw(session["customer_id"], request.form.get("amount", ""))
+        amount = request.form.get("amount", "")
+
+        if not amount:
+            flash("Amount is required", "error")
+            return render_template("withdraw.html")
+
+        try:
+            amount = float(amount)
+        except ValueError:
+            flash("Amount must be greater than zero", "error")
+            return render_template("withdraw.html")
+
+        if amount <= 0:
+            flash("Amount must be greater than zero", "error")
+            return render_template("withdraw.html")
+
+        result = withdraw(session["customer_id"], str(amount))
         if result["success"]:
             flash(
                 f"Withdrawal successful. New balance: ${result['balance']:,.2f}",
@@ -82,7 +98,10 @@ def withdraw_funds():
             )
             return redirect(url_for("account.dashboard"))
 
-        flash(result["error"], "error")
+        if "Insufficient" in result.get("error", ""):
+            flash("Insufficient funds", "error")
+        else:
+            flash(result["error"], "error")
         return render_template("withdraw.html")
 
     return render_template("withdraw.html")
